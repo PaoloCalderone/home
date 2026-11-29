@@ -946,6 +946,7 @@ main,
     display: block;
     grid-column: 2 / 3;
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top center;
@@ -974,6 +975,22 @@ main,
 
   .foot__mid {
     display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .mark {
+    gap: 0.5rem;
+  }
+
+  .mark__name {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .clock {
+    font-size: 0.64rem;
   }
 }
 
