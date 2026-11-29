@@ -1,0 +1,741 @@
+/* Paolo Calderone — app.js
+   Griglia lavori + player del singolo brano con flip animato.
+
+   Ogni selezione: la copertina lascia la griglia (spazio riservato, originale
+   nascosto), vola al centro del viewport e si gira mostrando il retro, dove
+   vive un iframe ufficiale https://open.spotify.com/embed/track/ID.
+   Chiusura (Chiudi / Escape / overlay): l'iframe è rimosso subito (audio fermo),
+   la copertina torna alla posizione misurata di nuovo, focus e scroll tornano.
+
+   Stato: idle | opening | open | closing, con token di operazione che rende
+   innocue le callback di animazioni annullate. Nessuna libreria: Web Animations
+   API nativa con timeout di sicurezza. */
+
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const rootEl = document.documentElement;
+  rootEl.classList.add('js');
+
+  /* ---------- Preferenze di movimento ---------- */
+
+  let reducedMotion = false;
+  try {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotion = mq.matches;
+    const onMq = (e) => {
+      reducedMotion = e.matches;
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  } catch {
+    reducedMotion = false;
+  }
+
+  /* ---------- Altezza header reale → --header-h (per la hero) ---------- */
+
+  const header = $('.site-header');
+  function syncHeaderHeight() {
+    if (header && header.offsetHeight) {
+      rootEl.style.setProperty('--header-h', header.offsetHeight + 'px');
+    }
+  }
+  syncHeaderHeight();
+  window.addEventListener('resize', syncHeaderHeight);
+
+  /* ---------- Footer: anno corrente ---------- */
+  const yearEl = $('#year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ---------- Icone ---------- */
+  const NOTE_SVG =
+    '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="currentColor"><path d="M9 18.5A2.5 2.5 0 1 1 6.5 16c.2 0 .4 0 .6.1V7a1 1 0 0 1 .7-1l8-2A1 1 0 0 1 17 5v11a2.5 2.5 0 1 1-2.5-2.5c.2 0 .4 0 .6.1V8.2l-7 1.8v8.5Z"/></svg>';
+
+  /* ---------- Catalogo → griglia ---------- */
+  const grid = $('#works-grid');
+  const worksError = $('#works-error');
+  const tracks = new Map(); // id -> track
+
+  async function loadCatalog() {
+    try {
+      const data = window.PAOLO_CATALOG;
+      if (!data) throw new Error('catalog.js non caricato');
+      if (!Array.isArray(data.tracks) || data.tracks.length === 0) {
+        throw new Error('catalogo vuoto');
+      }
+      return data;
+    } catch (err) {
+      console.warn('Catalogo non caricato:', err);
+      if (worksError) {
+        worksError.hidden = false;
+        worksError.textContent =
+          'Il catalogo non è disponibile. Puoi ascoltare i mix dalla playlist Spotify nei contatti.';
+      }
+      return null;
+    }
+  }
+
+  function makeCover(track) {
+    // copertina: contenitore che ritaglia l'immagine (interi, senza filtri)
+    const cover = document.createElement('span');
+    cover.className = 'track-cover';
+
+    const img = document.createElement('img');
+    img.src = track.localArtwork;
+    img.alt = '';
+    img.width = 640;
+    img.height = 640;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+
+    const fallback = document.createElement('span');
+    fallback.className = 'cover-fallback';
+    fallback.hidden = true;
+    fallback.innerHTML = NOTE_SVG + '<span>Copertina non disponibile</span>';
+
+    img.addEventListener('error', () => {
+      if (!img.dataset.retried) {
+        img.dataset.retried = '1';
+        img.src = track.artworkUrl; // fonte remota come fallback
+      } else {
+        img.hidden = true;
+        fallback.hidden = false;
+      }
+    });
+
+    cover.append(img, fallback);
+    return cover;
+  }
+
+  function makeCard(track) {
+    const li = document.createElement('li');
+    li.className = 'track';
+    li.dataset.id = track.id;
+
+    // bagliore dietro la scheda: elemento separato dalla rotazione 3D
+    const glow = document.createElement('span');
+    glow.className = 'track-glow';
+    glow.setAttribute('aria-hidden', 'true');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'track-card';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-controls', 'player-panel');
+    btn.setAttribute('aria-label', `Ascolta «${track.title}» di ${track.artist}`);
+
+    // Contenitore 3D: la rotazione avviene solo sulle due facce
+    const flipper = document.createElement('span');
+    flipper.className = 'track-flipper';
+
+    // fronte: copertina intera (decorativa)
+    const front = document.createElement('span');
+    front.className = 'track-face track-front';
+    front.setAttribute('aria-hidden', 'true');
+    front.append(makeCover(track));
+
+    // retro: meta (titolo + artista) + preview del player per la riproduzione
+    const back = document.createElement('span');
+    back.className = 'track-face track-back';
+    back.setAttribute('aria-hidden', 'true');
+
+    const meta = document.createElement('span');
+    meta.className = 'track-back-meta';
+    const title = document.createElement('span');
+    title.className = 'track-title';
+    title.textContent = track.title;
+    const artist = document.createElement('span');
+    artist.className = 'track-artist';
+    artist.textContent = track.artist;
+    meta.append(title, artist);
+
+    // preview del player Spotify: creata solo al passaggio del puntatore
+    // (o al focus), rimossa alla soglia — non spuntiamo 15 iframe di fila.
+    const preview = document.createElement('span');
+    preview.className = 'track-preview';
+
+    back.append(meta, preview);
+
+    flipper.append(front, back);
+    btn.append(flipper);
+
+    // Solo su puntatori precisi (mouse/trackpad fine) con hover preciso.
+    // La preview mostra il player Spotify del brano scaled per stare DENTRO
+    // la scheda a qualsiasi larghezza: niente contenuto tagliato.
+    const PREVIEW_W = 360;
+    const PREVIEW_H = 240;
+    let previewIframe = null;
+    let previewTimer = null;
+    let resizeObserver = null;
+    const previewAllowed = () => {
+      try {
+        return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      } catch {
+        return false;
+      }
+    };
+
+    const fitPreview = () => {
+      if (!previewIframe) return;
+      const pw = preview.clientWidth;
+      const ph = preview.clientHeight;
+      if (!pw || !ph) return;
+      const scale = Math.min(pw / PREVIEW_W, ph / PREVIEW_H);
+      previewIframe.style.left = Math.max(0, (pw - PREVIEW_W * scale) / 2) + 'px';
+      previewIframe.style.top = Math.max(0, (ph - PREVIEW_H * scale) / 2) + 'px';
+      previewIframe.style.transform = `scale(${scale})`;
+    };
+
+    const createPreview = () => {
+      if (previewIframe || !previewAllowed()) return;
+      previewTimer = setTimeout(() => {
+        if (previewIframe) return;
+        if (!previewAllowed()) return;
+        const f = document.createElement('iframe');
+        f.src = EMBED_TRACK_BASE + track.id;
+        f.title = `Player Spotify: ${track.title} — ${track.artist}`;
+        f.loading = 'eager';
+        f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+        f.style.width = PREVIEW_W + 'px';
+        f.style.height = PREVIEW_H + 'px';
+        f.style.transformOrigin = 'top left';
+        preview.append(f);
+        previewIframe = f;
+        fitPreview();
+        try {
+          if ('ResizeObserver' in window) {
+            if (!resizeObserver) {
+              resizeObserver = new ResizeObserver(() => fitPreview());
+              resizeObserver.observe(preview);
+            }
+          }
+        } catch {
+          /* ResizeObserver non disponibile: il fit s'irradita comunque una volta */
+        }
+      }, 120);
+    };
+
+    const removePreview = () => {
+      if (previewTimer) {
+        clearTimeout(previewTimer);
+        previewTimer = null;
+      }
+      if (previewIframe) {
+        previewIframe.remove();
+        previewIframe = null;
+      }
+      if (resizeObserver) {
+        try {
+          resizeObserver.disconnect();
+        } catch {
+          /* noop */
+        }
+        resizeObserver = null;
+      }
+    };
+
+    btn.addEventListener('pointerenter', createPreview);
+    btn.addEventListener('focus', createPreview);
+    btn.addEventListener('pointerleave', removePreview);
+    btn.addEventListener('blur', removePreview);
+    // se la selezione apre il player, la preview esce subito (niente doppio audio)
+    btn._cleanupPreview = removePreview;
+
+    // Ogni scheda cattura il PROPRIO oggetto track: mai un indice globale condiviso.
+    btn.addEventListener('click', () => selectTrack(track, btn));
+
+    li.append(glow, btn);
+    return li;
+  }
+
+  async function initGrid() {
+    const catalog = await loadCatalog();
+    if (!catalog) return;
+    catalog.tracks.forEach((track, i) => {
+      tracks.set(track.id, track);
+      if (!grid) return;
+      const card = makeCard(track);
+      card.classList.add('reveal');
+      card.style.setProperty('--reveal-delay', String((i % 3) * 70) + 'ms');
+      grid.append(card);
+    });
+    observeReveals();
+  }
+
+  /* ---------- Ingressi allo scroll (una volta, poi si smette di osservare) ---------- */
+
+  function observeReveals() {
+    if (reducedMotion) return;
+    if (!('IntersectionObserver' in window)) return; // il contenuto resta visibile
+    rootEl.classList.add('js-anim');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-revealed');
+          io.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+    );
+    // due query separate: stesso effetto, robusto anche ad ambienti minimali
+    rootEl.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    rootEl.querySelectorAll('.reveal-img').forEach((el) => io.observe(el));
+  }
+
+  /* ---------- Player: flyer con flip ---------- */
+
+  const TRACK_ID_RE = /^[A-Za-z0-9]{22}$/;
+  const TRACK_BASE = 'https://open.spotify.com/track/';
+  const EMBED_TRACK_BASE = 'https://open.spotify.com/embed/track/';
+  const FLIP_MS = 680;
+  const EASE = 'cubic-bezier(0.45, 0, 0.25, 1)';
+
+  const dialog = $('#player-panel');
+  const overlay = $('#panel-overlay');
+  const flyer = $('#flyer');
+  const flyerInner = $('#flyer-inner');
+  const flyerFront = $('#flyer-front');
+  const backTitle = $('#back-title');
+  const backArtist = $('#back-artist');
+  const closeBtn = $('#panel-close');
+  const statusEl = $('#panel-status');
+  const openLink = $('#panel-open-spotify');
+  const embedMount = $('#embed-mount');
+
+  // Piccolo insieme di varianti coerenti: verso del mezzo giro, modesta
+  // inclinazione iniziale su X/Z, ampiezza contenuta. Tutte terminano nella
+  // stessa posa centrata e leggibile.
+  const VARIANTS = [
+    { ry: 180, rx: 0, rz: 0, amp: 1.1 },
+    { ry: -180, rx: 0, rz: 0, amp: 1.1 },
+    { ry: 180, rx: 8, rz: 0, amp: 1.16 },
+    { ry: -180, rx: -8, rz: 0, amp: 1.16 },
+    { ry: 180, rx: 0, rz: 5, amp: 1.13 },
+    { ry: -180, rx: 0, rz: -5, amp: 1.13 },
+  ];
+  let lastVariantIndex = -1;
+
+  let state = 'idle'; // idle | opening | open | closing
+  let activeTrack = null;
+  let activeTrigger = null; // scheda da cui proviene la selezione
+  let activeCover = null; // .track-cover nella griglia (nascosta durante il volo)
+  let activeIframe = null;
+  let activeVariant = null; // variante dell'apertura corrente (riusata al ritorno)
+  let activeAnims = []; // tutte le animazioni attive (vanno annullate in un colpo)
+  let opToken = 0; // le callback di animazioni annullate diventano innocue
+  let savedScrollY = 0;
+  let bodyOverflow = '';
+  let touchLock = false;
+  let finishing = false;
+
+  function isNarrow() {
+    return window.innerWidth < 560;
+  }
+
+  function isValidTrackId(id) {
+    return typeof id === 'string' && TRACK_ID_RE.test(id);
+  }
+
+  function removePlayerIframe() {
+    if (activeIframe) {
+      activeIframe.remove(); // interrompe l'audio
+      activeIframe = null;
+    }
+  }
+
+  function createPlayerIframe(track) {
+    removePlayerIframe(); // un solo iframe alla volta
+    if (!embedMount) return null;
+    const f = document.createElement('iframe');
+    f.src = EMBED_TRACK_BASE + track.id;
+    f.title = `Player Spotify: ${track.title} — ${track.artist}`;
+    f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    f.loading = 'eager';
+    f.dataset.trackId = track.id;
+    f.setAttribute('width', '100%');
+    f.setAttribute('height', '100%');
+    embedMount.append(f);
+    activeIframe = f;
+    return f;
+  }
+
+  function setBackInfo(track, statusText) {
+    if (backTitle) backTitle.textContent = track.title;
+    if (backArtist) backArtist.textContent = track.artist;
+    if (openLink) openLink.href = TRACK_BASE + track.id;
+    if (statusEl) statusEl.textContent = statusText;
+  }
+
+  function setFlyerFront(track) {
+    if (!flyerFront) return;
+    flyerFront.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = track.localArtwork;
+    img.alt = '';
+    img.width = 640;
+    img.height = 640;
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      if (!img.dataset.retried) {
+        img.dataset.retried = '1';
+        img.src = track.artworkUrl;
+      } else {
+        img.hidden = true; // superficie neutra scura
+      }
+    });
+    flyerFront.append(img);
+  }
+
+  function placeFlyer(rect) {
+    if (!flyer) return;
+    flyer.style.left = rect.left + 'px';
+    flyer.style.top = rect.top + 'px';
+    flyer.style.width = rect.width + 'px';
+    flyer.style.height = rect.height + 'px';
+  }
+
+  function computeFinalRect() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // margini minimi 8px: a 320px con padding 12px restano 280px utili all'iframe
+    const margin = Math.max(8, Math.round(vw * 0.025));
+    const side = Math.max(240, Math.min(680, vw - margin * 2, vh - margin * 2));
+    return {
+      left: (vw - side) / 2,
+      top: (vh - side) / 2,
+      width: side,
+      height: side,
+    };
+  }
+
+  function pickVariant() {
+    let i = Math.floor(Math.random() * VARIANTS.length);
+    while (VARIANTS.length > 1 && i === lastVariantIndex) {
+      i = Math.floor(Math.random() * VARIANTS.length);
+    }
+    lastVariantIndex = i;
+    return VARIANTS[i];
+  }
+
+  /* Promise che si risolve a fine animazione, con timeout di sicurezza:
+     nessuna attesa indefinita di eventi del provider. */
+  function animDone(anim) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        }
+      };
+      const timer = setTimeout(done, FLIP_MS + 500);
+      try {
+        Promise.resolve(anim && anim.finished).then(done, done);
+      } catch {
+        done();
+      }
+    });
+  }
+
+  function runAnim(el, keyframes, options) {
+    try {
+      const a = el.animate(keyframes, options);
+      activeAnims.push(a);
+      return a;
+    } catch {
+      return null;
+    }
+  }
+
+  function cancelCurrentAnims() {
+    for (const a of activeAnims) {
+      try {
+        a.cancel();
+      } catch {
+        /* già annullata */
+      }
+    }
+    activeAnims = [];
+  }
+
+  function lockBodyScroll() {
+    if (!document.body) return;
+    bodyOverflow = document.body.style.overflow || '';
+    document.body.style.overflow = 'hidden';
+    savedScrollY = window.scrollY || 0;
+    if (!touchLock) {
+      touchLock = true;
+      document.body.addEventListener('touchmove', onTouchMoveLocked, { passive: false });
+    }
+  }
+
+  function onTouchMoveLocked(e) {
+    if (state === 'opening' || state === 'open' || state === 'closing') {
+      e.preventDefault(); // niente interazione col fondo
+    }
+  }
+
+  function unlockBodyScroll() {
+    if (document.body) document.body.style.overflow = bodyOverflow;
+    bodyOverflow = '';
+    if (touchLock) {
+      touchLock = false;
+      document.body.removeEventListener('touchmove', onTouchMoveLocked);
+    }
+    try {
+      window.scrollTo(0, savedScrollY); // ripristina la posizione esatta
+    } catch {
+      /* alcuni ambienti non lo supportano */
+    }
+  }
+
+  /* ---------- Selezione ---------- */
+
+  function selectTrack(track, trigger) {
+    if (state === 'opening' || state === 'closing') return; // attivazioni duplicate
+    if (state === 'open') {
+      finishClose(true); // pulizia sincrona, poi nuova selezione
+    }
+    // il player del flyer è parte di una nuova selezione: la preview nel back sparisce
+    if (trigger && typeof trigger._cleanupPreview === 'function') trigger._cleanupPreview();
+
+    const token = ++opToken;
+    activeTrack = track;
+    activeTrigger = trigger || null;
+    activeVariant = null;
+
+    const valid = isValidTrackId(track.id);
+
+    // Misura il rettangolo della copertina e riservane lo spazio.
+    const coverEl = activeTrigger ? activeTrigger.querySelector('.track-cover') : null;
+    activeCover = coverEl || null;
+    const startRect = coverEl ? coverEl.getBoundingClientRect() : null;
+    if (activeCover) activeCover.classList.add('is-flown');
+
+    setFlyerFront(track);
+    if (valid) {
+      createPlayerIframe(track);
+      // L'iframe caricato non prova che l'audio stia suonando: lo diciamo.
+      setBackInfo(track, 'Premi Play per ascoltare');
+    } else {
+      removePlayerIframe();
+      setBackInfo(track, 'Brano non valido: impossibile aprire il player.');
+    }
+
+    const finalRect = computeFinalRect();
+    if (flyer) {
+      flyer.hidden = false;
+      placeFlyer(startRect && startRect.width > 0 ? startRect : finalRect);
+      flyer.style.transform = 'none';
+    }
+    if (flyerInner) flyerInner.style.transform = 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)';
+
+    if (dialog) {
+      lockBodyScroll();
+      if (!dialog.open) dialog.showModal();
+      if (closeBtn) closeBtn.focus(); // disponibile anche durante il flip
+    }
+
+    state = 'opening';
+
+    const canAnimate =
+      !reducedMotion &&
+      !!flyer &&
+      !!flyerInner &&
+      typeof flyer.animate === 'function' &&
+      startRect &&
+      startRect.width > 0;
+
+    if (!canAnimate) {
+      // reduced motion / WAAPI assente / rettangolo non disponibile:
+      // posa finale immediata, nessun movimento 3D.
+      if (flyer) {
+        placeFlyer(finalRect);
+        flyer.style.transform = 'none';
+      }
+      if (flyerInner) flyerInner.style.transform = 'rotateY(180deg)';
+      state = 'open';
+      return;
+    }
+
+    const v = pickVariant();
+    activeVariant = v;
+
+    const cx = startRect.left + startRect.width / 2;
+    const cy = startRect.top + startRect.height / 2;
+    const dx = finalRect.left + finalRect.width / 2 - cx;
+    const dy = finalRect.top + finalRect.height / 2 - cy;
+    const scale = finalRect.width / startRect.width;
+
+    // Volo: solo translate/scale sul contenitore.
+    const flight = runAnim(
+      flyer,
+      [
+        { transform: 'translate(0px, 0px) scale(1)' },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+      ],
+      { duration: FLIP_MS, easing: EASE, fill: 'forwards' }
+    );
+    // Mezzo giro: solo rotazioni sull'elemento interno.
+    const flip = runAnim(
+      flyerInner,
+      [
+        { transform: 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
+        { transform: `rotateX(${v.rx}deg) rotateY(${v.ry * 0.45}deg) rotateZ(${v.rz}deg)` },
+        { transform: `rotateX(${v.rx * 0.5}deg) rotateY(${v.ry * 0.8}deg) rotateZ(${v.rz * 0.5}deg)` },
+        { transform: `rotateX(0deg) rotateY(${v.ry * v.amp}deg) rotateZ(0deg)` },
+        { transform: `rotateX(0deg) rotateY(${v.ry}deg) rotateZ(0deg)` },
+      ],
+      { duration: FLIP_MS, easing: EASE, fill: 'forwards' }
+    );
+
+    Promise.all([animDone(flight), animDone(flip)]).then(() => {
+      if (token !== opToken || state !== 'opening') return; // callback tardiva
+      cancelCurrentAnims();
+      if (flyer) {
+        placeFlyer(finalRect);
+        flyer.style.transform = 'none';
+      }
+      if (flyerInner) flyerInner.style.transform = `rotateX(0deg) rotateY(${v.ry}deg) rotateZ(0deg)`;
+      state = 'open';
+    });
+  }
+
+  /* ---------- Chiusura ---------- */
+
+  function closePlayer() {
+    if (state === 'idle') return;
+    const fromOpening = state === 'opening';
+    opToken++;
+    state = 'closing';
+
+    // L'audio si interrompe subito, senza attendere il ritorno animato.
+    removePlayerIframe();
+
+    if (fromOpening) {
+      // Apertura in corso: la cancella e pulisce subito, senza ritorno animato.
+      finishClose(true);
+      return;
+    }
+
+    const canAnimate =
+      !reducedMotion &&
+      !!flyer &&
+      !!flyerInner &&
+      typeof flyer.animate === 'function' &&
+      !!activeVariant &&
+      !!activeCover;
+
+    if (!canAnimate) {
+      finishClose(true);
+      return;
+    }
+
+    // Rimisura: resize, orientamento o contenuti potrebbero aver cambiato il layout.
+    const targetRect = activeCover.getBoundingClientRect();
+    const startRect = flyer.getBoundingClientRect();
+    if (!targetRect || targetRect.width <= 0 || !startRect || startRect.width <= 0) {
+      finishClose(true);
+      return;
+    }
+
+    const v = activeVariant;
+    const cx = startRect.left + startRect.width / 2;
+    const cy = startRect.top + startRect.height / 2;
+    const dx = targetRect.left + targetRect.width / 2 - cx;
+    const dy = targetRect.top + targetRect.height / 2 - cy;
+    const scale = targetRect.width / startRect.width;
+    const token = opToken;
+
+    const flight = runAnim(
+      flyer,
+      [
+        { transform: 'translate(0px, 0px) scale(1)' },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+      ],
+      { duration: FLIP_MS, easing: EASE, fill: 'forwards' }
+    );
+    // Il ritorno riusa la variante dell'apertura corrente.
+    const flip = runAnim(
+      flyerInner,
+      [
+        { transform: `rotateX(0deg) rotateY(${v.ry}deg) rotateZ(0deg)` },
+        { transform: `rotateX(${v.rx * 0.5}deg) rotateY(${v.ry * 0.6}deg) rotateZ(${v.rz * 0.5}deg)` },
+        { transform: 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
+      ],
+      { duration: FLIP_MS, easing: EASE, fill: 'forwards' }
+    );
+
+    Promise.all([animDone(flight), animDone(flip)]).then(() => {
+      if (token !== opToken) return; // callback tardiva
+      finishClose(false);
+    });
+  }
+
+  function finishClose(immediate) {
+    cancelCurrentAnims();
+    removePlayerIframe(); // idempotente: nessuna istanza residua
+
+    if (flyer) {
+      if (immediate) flyer.style.transform = 'none';
+      flyer.hidden = true;
+      flyer.style.left = '';
+      flyer.style.top = '';
+      flyer.style.width = '';
+      flyer.style.height = '';
+    }
+    if (flyerInner) flyerInner.style.transform = '';
+
+    // L'originale torna visibile nello spazio riservato: niente buchi.
+    if (activeCover) activeCover.classList.remove('is-flown');
+
+    finishing = true;
+    if (dialog && dialog.open) dialog.close();
+    finishing = false;
+
+    unlockBodyScroll();
+
+    if (activeTrigger && document.contains(activeTrigger)) {
+      activeTrigger.focus();
+    }
+
+    activeTrack = null;
+    activeTrigger = null;
+    activeCover = null;
+    activeIframe = null;
+    activeVariant = null;
+    state = 'idle';
+  }
+
+  /* Chiudi: pulsante, overlay esterno, Escape (chiusura nativa del dialog). */
+  if (closeBtn) closeBtn.addEventListener('click', closePlayer);
+  if (overlay) overlay.addEventListener('click', closePlayer);
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (finishing || state === 'idle') return;
+      opToken++;
+      state = 'closing';
+      removePlayerIframe();
+      finishClose(true);
+    });
+  }
+
+  /* Gancio di test: permette al controllo automatizzato (checks.mjs)
+     di guidare i handler reali senza ricopiare l'implementazione. */
+  window.__calderoneTest = {
+    selectTrack,
+    closePlayer,
+    getState: () => state,
+    getActiveTrackId: () => (activeTrack ? activeTrack.id : null),
+    getVariantIndex: () => (activeVariant ? VARIANTS.indexOf(activeVariant) : -1),
+    getIframes: () => (embedMount ? embedMount.children.filter((c) => c.tagName === 'IFRAME') : []),
+    getFlyer: () => flyer,
+    variants: VARIANTS,
+  };
+
+  /* --- Avvio --- */
+  initGrid();
+})();
