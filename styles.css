@@ -348,14 +348,23 @@ svg {
   border-bottom: 1px solid var(--line);
 }
 
-.hero__wave {
-  position: absolute;
+/* Background lines: fixed to the viewport, behind every section */
+.bg-wave {
+  position: fixed;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.85;
-  -webkit-mask-image: radial-gradient(115% 62% at 50% 20%, #000 30%, transparent 78%);
-  mask-image: radial-gradient(115% 62% at 50% 20%, #000 30%, transparent 78%);
+  pointer-events: none;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+}
+
+main,
+.foot {
+  position: relative;
+  z-index: 1;
 }
 
 .hero__inner {

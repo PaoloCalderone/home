@@ -10,6 +10,9 @@
   /* Page ready: the name slides up once fonts are in --------------------- */
   function ready() {
     document.documentElement.classList.add("is-ready");
+    document.querySelectorAll(".hero .reveal").forEach(function (el) {
+      el.classList.add("is-in");
+    });
   }
 
   if (document.fonts && document.fonts.ready) {
@@ -231,16 +234,17 @@
     });
   }
 
-  /* Hero waveform -------------------------------------------------------- */
-  var canvas = document.querySelector(".hero__wave");
+  /* Background waveform -------------------------------------------------- */
+  var canvas = document.querySelector(".bg-wave");
 
   if (canvas && canvas.getContext) {
     var ctx = canvas.getContext("2d");
     var w = 0;
     var h = 0;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var pointer = { x: 0.5, y: 0.5, active: false };
+    var pointer = { x: 0, y: 0, active: false };
     var start = performance.now();
+    var draw;
 
     var size = function () {
       var rect = canvas.getBoundingClientRect();
@@ -252,51 +256,72 @@
       if (draw) draw(performance.now());
     };
 
-    var draw;
-
     window.addEventListener("resize", size);
 
-    window.addEventListener("pointermove", function (e) {
-      pointer.x = e.clientX / window.innerWidth;
-      pointer.y = e.clientY / window.innerHeight;
-      pointer.active = true;
-    });
+    window.addEventListener(
+      "pointermove",
+      function (e) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
 
-    var draw = function (now) {
+        if (reduceMotion && draw) draw(performance.now());
+      },
+      { passive: true }
+    );
+
+    draw = function (now) {
       var t = (now - start) / 1000;
       ctx.clearRect(0, 0, w, h);
 
-      var rows = 4;
-      var step = Math.max(4, w / 320);
+      var rows = 12;
+      var step = Math.max(6, w / 240);
+      var radius = 270;
 
       for (var r = 0; r < rows; r++) {
-        var baseY = h * (0.12 + r * 0.062);
-        var amp = 9 + r * 4;
-        var accent = r === 1;
+        var baseY = h * ((r + 0.5) / rows);
+        var amp = 4 + (r % 4) * 1.6;
+        var freq = 4 + (r % 5) * 1.3;
+        var accent = r === 3 || r === 8;
 
         ctx.beginPath();
 
         for (var x = 0; x <= w; x += step) {
           var nx = x / w;
-          var env = Math.sin(nx * Math.PI);
-          var near = pointer.active ? Math.max(0, 1 - Math.abs(nx - pointer.x) * 3) : 0.25;
+          var phase = t * (0.28 + r * 0.035);
+          var wave =
+            Math.sin(nx * freq + phase) * amp +
+            Math.sin(nx * freq * 3.1 - phase * 0.7) * amp * 0.35;
+
+          var dist = radius;
+          var influence = 0;
+
+          if (pointer.active) {
+            var dx = x - pointer.x;
+            var dy = baseY - pointer.y;
+            dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < radius) {
+              influence = Math.pow(1 - dist / radius, 2);
+            }
+          }
+
           var y =
             baseY +
-            Math.sin(nx * 17 + t * (0.8 + r * 0.14)) * amp * env * (0.45 + near * 1.6) +
-            Math.sin(nx * 43 - t * 0.55) * amp * 0.3 * env +
-            (pointer.active ? (pointer.y - 0.35) * 26 * env : 0);
+            wave * (1 + influence * 3.4) +
+            influence * Math.sin(dist * 0.03 - t * 2.2) * 7;
 
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
 
         if (accent) {
-          ctx.strokeStyle = "rgba(201, 242, 79, 0.85)";
-          ctx.lineWidth = 1.2;
-          ctx.shadowColor = "rgba(201, 242, 79, 0.55)";
-          ctx.shadowBlur = 16;
+          ctx.strokeStyle = "rgba(201, 242, 79, 0.18)";
+          ctx.lineWidth = 1.1;
+          ctx.shadowColor = "rgba(201, 242, 79, 0.3)";
+          ctx.shadowBlur = 12;
         } else {
-          ctx.strokeStyle = "rgba(239, 236, 227, " + (0.09 + r * 0.025) + ")";
+          ctx.strokeStyle = "rgba(239, 236, 227, " + (0.045 + (r % 3) * 0.012) + ")";
           ctx.lineWidth = 1;
           ctx.shadowBlur = 0;
         }
