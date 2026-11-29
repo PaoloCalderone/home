@@ -168,6 +168,25 @@
     });
   }
 
+  /* Index rows: accordion on small screens, direct link on desktop -------- */
+  var compact = window.matchMedia("(max-width: 900px)");
+
+  document.querySelectorAll(".entry__toggle").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var entry = button.closest(".entry");
+
+      if (!entry) return;
+
+      if (compact.matches) {
+        var open = !entry.classList.contains("is-open");
+        entry.classList.toggle("is-open", open);
+        button.setAttribute("aria-expanded", String(open));
+      } else {
+        window.open(entry.getAttribute("data-url"), "_blank", "noopener");
+      }
+    });
+  });
+
   /* Floating preview over the index -------------------------------------- */
   var preview = document.querySelector(".preview");
   var previewImg = preview ? preview.querySelector("img") : null;
@@ -187,8 +206,10 @@
       requestAnimationFrame(follow);
     };
 
-    document.querySelectorAll(".entry__link").forEach(function (link) {
+    document.querySelectorAll(".entry__toggle").forEach(function (link) {
       link.addEventListener("pointerenter", function (e) {
+        if (window.innerWidth <= 900) return;
+
         var src = link.getAttribute("data-preview");
         if (!src) return;
 
