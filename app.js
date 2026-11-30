@@ -267,22 +267,24 @@
     var start = performance.now();
     var draw;
 
-    var rows = 11;
+    var rows = 32;
     var linePositions = [];
     var rawGaps = [];
     var rawTotal = 0;
     var seed = 20261130;
+    var span = 2.9;
 
     for (var i = 0; i < rows - 1; i++) {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
-      var raw = 0.25 + (seed / 4294967296) * 1.9;
+      var depth = i / (rows - 2);
+      var raw = (0.25 + (seed / 4294967296) * 1.9) * (1 + depth * 0.3);
       rawGaps.push(raw);
       rawTotal += raw;
     }
 
-    var minGap = 0.05;
-    var extra = 0.97 - minGap * (rows - 1);
-    var y = 0.015;
+    var minGap = 0.055;
+    var extra = span - minGap * (rows - 1);
+    var y = -0.25;
 
     linePositions.push(y);
 
@@ -323,10 +325,15 @@
       var radius = 270;
       var lime = [201, 242, 79];
       var intensities = [0.12, 0.26, 0.07, 0.18];
+      var scrollShift = (window.scrollY / h) * 0.55;
 
       for (var r = 0; r < rows; r++) {
+        var pos = linePositions[r] - scrollShift;
+
+        if (pos < -0.08 || pos > 1.08) continue;
+
         var drift = Math.sin(t * (0.16 + r * 0.012) + r * 1.7) * (10 + r * 0.5);
-        var baseY = h * linePositions[r] + drift;
+        var baseY = h * pos + drift;
         var amp = 4 + (r % 4) * 1.6;
         var freq = 4 + (r % 5) * 1.3;
         var baseAlpha = intensities[r % intensities.length];
