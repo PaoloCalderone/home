@@ -171,6 +171,16 @@
   /* Index rows: accordion on small screens, direct link on desktop -------- */
   var compact = window.matchMedia("(max-width: 900px)");
 
+  var loadLivePreview = function (frame, container, url, prop) {
+    if (!frame || !container || !url) return;
+
+    frame.style.setProperty(prop, (container.getBoundingClientRect().width / 1440).toFixed(4));
+
+    if (frame.getAttribute("src") !== url) {
+      frame.setAttribute("src", url);
+    }
+  };
+
   document.querySelectorAll(".entry__toggle").forEach(function (button) {
     button.addEventListener("click", function () {
       var entry = button.closest(".entry");
@@ -181,6 +191,11 @@
         var open = !entry.classList.contains("is-open");
         entry.classList.toggle("is-open", open);
         button.setAttribute("aria-expanded", String(open));
+
+        if (open) {
+          var frame = entry.querySelector(".entry__thumb");
+          loadLivePreview(frame, frame.parentNode, entry.getAttribute("data-url"), "--thumb-scale");
+        }
       } else {
         window.open(entry.getAttribute("data-url"), "_blank", "noopener");
       }
@@ -189,9 +204,9 @@
 
   /* Floating preview over the index -------------------------------------- */
   var preview = document.querySelector(".preview");
-  var previewImg = preview ? preview.querySelector("img") : null;
+  var previewFrame = preview ? preview.querySelector(".preview__frame") : null;
 
-  if (preview && previewImg && finePointer && !reduceMotion) {
+  if (preview && previewFrame && finePointer) {
     var px = 0;
     var py = 0;
     var tx = 0;
@@ -210,12 +225,10 @@
       link.addEventListener("pointerenter", function (e) {
         if (window.innerWidth <= 900) return;
 
-        var src = link.getAttribute("data-preview");
-        if (!src) return;
+        var entry = link.closest(".entry");
+        if (!entry) return;
 
-        if (previewImg.getAttribute("src") !== src) {
-          previewImg.setAttribute("src", src);
-        }
+        loadLivePreview(previewFrame, preview, entry.getAttribute("data-url"), "--preview-scale");
 
         tx = px = e.clientX;
         ty = py = e.clientY;
