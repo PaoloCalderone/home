@@ -267,6 +267,30 @@
     var start = performance.now();
     var draw;
 
+    var rows = 11;
+    var linePositions = [];
+    var rawGaps = [];
+    var rawTotal = 0;
+    var seed = 20261130;
+
+    for (var i = 0; i < rows - 1; i++) {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      var raw = 0.25 + (seed / 4294967296) * 1.9;
+      rawGaps.push(raw);
+      rawTotal += raw;
+    }
+
+    var minGap = 0.05;
+    var extra = 0.97 - minGap * (rows - 1);
+    var y = 0.015;
+
+    linePositions.push(y);
+
+    for (i = 0; i < rawGaps.length; i++) {
+      y += minGap + (rawGaps[i] / rawTotal) * extra;
+      linePositions.push(y);
+    }
+
     var size = function () {
       var rect = canvas.getBoundingClientRect();
       w = rect.width;
@@ -295,15 +319,18 @@
       var t = (now - start) / 1000;
       ctx.clearRect(0, 0, w, h);
 
-      var rows = 12;
       var step = Math.max(6, w / 240);
       var radius = 270;
+      var lime = [201, 242, 79];
+      var intensities = [0.12, 0.26, 0.07, 0.18];
 
       for (var r = 0; r < rows; r++) {
-        var baseY = h * ((r + 0.5) / rows);
+        var drift = Math.sin(t * (0.16 + r * 0.012) + r * 1.7) * (10 + r * 0.5);
+        var baseY = h * linePositions[r] + drift;
         var amp = 4 + (r % 4) * 1.6;
         var freq = 4 + (r % 5) * 1.3;
-        var accent = r === 3 || r === 8;
+        var baseAlpha = intensities[r % intensities.length];
+        var rowInfluence = 0;
 
         ctx.beginPath();
 
@@ -324,6 +351,8 @@
 
             if (dist < radius) {
               influence = Math.pow(1 - dist / radius, 2);
+
+              if (influence > rowInfluence) rowInfluence = influence;
             }
           }
 
@@ -336,14 +365,14 @@
           else ctx.lineTo(x, y);
         }
 
-        if (accent) {
-          ctx.strokeStyle = "rgba(201, 242, 79, 0.18)";
-          ctx.lineWidth = 1.1;
-          ctx.shadowColor = "rgba(201, 242, 79, 0.3)";
-          ctx.shadowBlur = 12;
+        var alpha = Math.min(baseAlpha * (1 + rowInfluence * 2.2), 0.55);
+        ctx.strokeStyle = "rgba(" + lime[0] + "," + lime[1] + "," + lime[2] + "," + alpha.toFixed(3) + ")";
+        ctx.lineWidth = baseAlpha >= 0.18 ? 1.2 : 1;
+
+        if (baseAlpha >= 0.18) {
+          ctx.shadowColor = "rgba(" + lime[0] + "," + lime[1] + "," + lime[2] + ",0.35)";
+          ctx.shadowBlur = 10 + rowInfluence * 12;
         } else {
-          ctx.strokeStyle = "rgba(239, 236, 227, " + (0.045 + (r % 3) * 0.012) + ")";
-          ctx.lineWidth = 1;
           ctx.shadowBlur = 0;
         }
 
@@ -355,13 +384,11 @@
 
     size();
 
-    if (!reduceMotion) {
-      var loop = function (now) {
-        draw(now);
-        requestAnimationFrame(loop);
-      };
-
+    var loop = function (now) {
+      draw(now);
       requestAnimationFrame(loop);
-    }
+    };
+
+    requestAnimationFrame(loop);
   }
 })();

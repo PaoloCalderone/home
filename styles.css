@@ -485,7 +485,7 @@ main,
   align-items: center;
   gap: 2.2rem;
   width: max-content;
-  animation: ticker 34s linear infinite;
+  animation: ticker 80s linear infinite;
 }
 
 .ticker__track span {
@@ -507,7 +507,8 @@ main,
 }
 
 @keyframes ticker {
-  to { transform: translateX(-50%); }
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
 /* Sections -------------------------------------------------------------- */
@@ -1093,5 +1094,9 @@ main,
 
   .grain {
     animation: none;
+  }
+
+  .ticker__track {
+    animation: ticker 80s linear infinite !important;
   }
 }
