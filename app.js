@@ -275,7 +275,7 @@
     var ctx = canvas.getContext("2d");
     var w = 0;
     var h = 0;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
     var pointer = { x: 0, y: 0, active: false };
     var start = performance.now();
     var draw;
@@ -307,9 +307,11 @@
     }
 
     var size = function () {
-      var rect = canvas.getBoundingClientRect();
-      w = rect.width;
-      h = rect.height;
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+
+      if (w === 0 || h === 0) return;
+
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -317,6 +319,14 @@
     };
 
     window.addEventListener("resize", size);
+
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(function () {
+        size();
+      });
+
+      ro.observe(canvas);
+    }
 
     window.addEventListener(
       "pointermove",
@@ -334,10 +344,10 @@
       var t = (now - start) / 1000;
       ctx.clearRect(0, 0, w, h);
 
-      var step = Math.max(6, w / 240);
+      var step = Math.max(4, w / 360);
       var radius = 270;
       var lime = [201, 242, 79];
-      var intensities = [0.12, 0.26, 0.07, 0.18];
+      var intensities = [0.10, 0.22, 0.06, 0.16];
       var scrollShift = (window.scrollY / h) * 0.55;
 
       for (var r = 0; r < rows; r++) {
@@ -345,11 +355,13 @@
 
         if (pos < -0.08 || pos > 1.08) continue;
 
-        var drift = Math.sin(t * (0.16 + r * 0.012) + r * 1.7) * (10 + r * 0.5);
+        var drift = Math.sin(t * (0.16 + r * 0.012) + r * 1.7) * (5 + r * 0.3);
         var baseY = h * pos + drift;
-        var amp = 4 + (r % 4) * 1.6;
+        var amp = 3 + (r % 4) * 1.2;
+
+        var edgeFade = Math.sin(Math.max(0, Math.min(1, pos)) * Math.PI);
+        var baseAlpha = intensities[r % intensities.length] * (0.4 + edgeFade * 0.6);
         var freq = 4 + (r % 5) * 1.3;
-        var baseAlpha = intensities[r % intensities.length];
         var rowInfluence = 0;
 
         ctx.beginPath();
