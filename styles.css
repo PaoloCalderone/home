@@ -693,45 +693,6 @@ main,
   height: 14px;
 }
 
-/* Floating preview ------------------------------------------------------ */
-
-.preview {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 70;
-  width: clamp(260px, 26vw, 400px);
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(-50%, -50%, 0) scale(0.92);
-  transition: opacity 0.4s ease;
-  border: 1px solid rgba(239, 236, 227, 0.18);
-  background: var(--ink-soft);
-}
-
-.preview__frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1440px;
-  height: 900px;
-  border: 0;
-  transform: scale(var(--preview-scale, 0.25));
-  transform-origin: top left;
-  pointer-events: none;
-  background: var(--ink-soft);
-}
-
-.preview.is-on {
-  opacity: 1;
-}
-
-.preview.is-on img {
-  transform: scale(1);
-}
-
 /* About ----------------------------------------------------------------- */
 
 .about__grid {

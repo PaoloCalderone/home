@@ -202,54 +202,6 @@
     });
   });
 
-  /* Floating preview over the index -------------------------------------- */
-  var preview = document.querySelector(".preview");
-  var previewFrame = preview ? preview.querySelector(".preview__frame") : null;
-
-  if (preview && previewFrame && finePointer) {
-    var px = 0;
-    var py = 0;
-    var tx = 0;
-    var ty = 0;
-    var visible = false;
-
-    var follow = function () {
-      px += (tx - px) * 0.12;
-      py += (ty - py) * 0.12;
-      preview.style.left = px + "px";
-      preview.style.top = py + "px";
-      requestAnimationFrame(follow);
-    };
-
-    document.querySelectorAll(".entry__toggle").forEach(function (link) {
-      link.addEventListener("pointerenter", function (e) {
-        if (window.innerWidth <= 900) return;
-
-        var entry = link.closest(".entry");
-        if (!entry) return;
-
-        loadLivePreview(previewFrame, preview, entry.getAttribute("data-url"), "--preview-scale");
-
-        tx = px = e.clientX;
-        ty = py = e.clientY;
-        preview.classList.add("is-on");
-        visible = true;
-      });
-
-      link.addEventListener("pointermove", function (e) {
-        tx = e.clientX;
-        ty = e.clientY;
-      });
-
-      link.addEventListener("pointerleave", function () {
-        preview.classList.remove("is-on");
-        visible = false;
-      });
-    });
-
-    follow();
-  }
-
   /* Magnetic contact link ------------------------------------------------ */
   var cta = document.querySelector(".contact__cta");
 
