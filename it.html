@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paolo Calderone — Audio, software e web</title>
+<meta name="description" content="Paolo Calderone lavora fra audio, software e web. Guarda i progetti o scrivi per iniziarne uno nuovo.">
+<meta name="theme-color" content="#0a0a09">
+<meta property="og:title" content="Paolo Calderone — Audio, software e web">
+<meta property="og:description" content="Progetti audio, software e web, e un modo diretto per iniziarne uno nuovo.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://home.paolinosound.com/it">
+<link rel="alternate" hreflang="it" href="https://home.paolinosound.com/it">
+<link rel="alternate" hreflang="en" href="https://home.paolinosound.com/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+
+<canvas class="bg-wave" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__ring"></span><span class="cursor__dot"></span></div>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="top" id="top">
+  <a class="mark" href="#top" aria-label="Paolo Calderone, torna su">
+    <svg class="mark__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v12M3 12h18M21 6v12" /></svg>
+    <span class="mark__name">Paolo Calderone</span>
+  </a>
+  <nav class="nav" aria-label="Sezioni">
+    <a href="#index" data-nav>Indice</a>
+    <a href="#about" data-nav>Chi sono</a>
+    <a href="#contact" data-nav>Contatti</a>
+  </nav>
+  <a class="lang-link" href="index.html" lang="en" hreflang="en" aria-label="EN, English version">EN</a>
+  <p class="clock" aria-label="Ora locale"><span class="clock__dot"></span><span id="clock">--:--</span> CET</p>
+</header>
+
+<main>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__inner">
+      <p class="kicker reveal">Audio, software, web<span class="kicker__sep"></span>Italia</p>
+      <h1 class="hero__title" id="hero-title">
+        <span class="line"><span class="word">Paolo</span></span>
+        <span class="line"><span class="word word--serif">Calderone</span></span>
+      </h1>
+      <div class="hero__foot">
+        <p class="hero__lede reveal">Lavoro con il suono e costruisco software e strumenti web. Questa pagina raccoglie i progetti che ho fatto ed è il posto da cui iniziarne uno nuovo.</p>
+        <a class="hero__scroll reveal" href="#index">
+          <span>Guarda i progetti</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <span>Audio</span><i></i><span>Software</span><i></i><span>Web</span><i></i><span>Musica</span><i></i><span>Acustica</span><i></i><span>Audio</span><i></i><span>Software</span><i></i><span>Web</span><i></i><span>Musica</span><i></i><span>Acustica</span><i></i><span>Audio</span><i></i><span>Software</span><i></i><span>Web</span><i></i><span>Musica</span><i></i><span>Acustica</span><i></i><span>Audio</span><i></i><span>Software</span><i></i><span>Web</span><i></i><span>Musica</span><i></i><span>Acustica</span><i></i><span>Audio</span><i></i><span>Software</span><i></i><span>Web</span><i></i><span>Musica</span><i></i><span>Acustica</span><i></i><span>Audio</span><i></i><span>Software</span><i></i><span>Web</span><i></i><span>Musica</span><i></i><span>Acustica</span><i></i>
+    </div>
+  </div>
+
+  <section class="section" id="index" aria-labelledby="index-title">
+    <header class="section__head">
+      <span class="section__num">01</span>
+      <h2 class="section__title" id="index-title">Indice</h2>
+      <span class="section__meta">Quattro voci</span>
+    </header>
+
+    <ol class="entries">
+      <li class="entry" data-url="https://mix.paolinosound.com">
+        <button class="entry__toggle" type="button" aria-expanded="false" aria-controls="entry-1">
+          <span class="entry__num">01</span>
+          <span class="entry__main">
+            <span class="entry__name">Mix</span>
+            <span class="entry__desc">Dischi a cui ho lavorato, un player per ogni copertina.</span>
+            <span class="entry__tags">Mixing<i>/</i>Catalogo</span>
+            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/mix.jpg')"><iframe class="entry__thumb" data-url="https://mix.paolinosound.com" title="Anteprima dal vivo" tabindex="-1"></iframe></span>
+          </span>
+          <span class="entry__arrow" aria-hidden="true">
+            <svg class="entry__arrow-out" viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg>
+            <svg class="entry__arrow-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+          </span>
+        </button>
+        <div class="entry__panel" id="entry-1">
+          <a class="entry__visit" href="https://mix.paolinosound.com" target="_blank" rel="noopener">Apri il sito <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
+        </div>
+      </li>
+
+      <li class="entry" data-url="https://paolocalderone.github.io/Hostr/it.html">
+        <button class="entry__toggle" type="button" aria-expanded="false" aria-controls="entry-2">
+          <span class="entry__num">02</span>
+          <span class="entry__main">
+            <span class="entry__name">Hostr</span>
+            <span class="entry__desc">Un host di plugin che tiene catene in serie, percorsi paralleli e routing annidati dentro un solo insert.</span>
+            <span class="entry__tags">Desktop<i>/</i>JUCE</span>
+            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/hostr.jpg')"><iframe class="entry__thumb" data-url="https://paolocalderone.github.io/Hostr/it.html" title="Anteprima dal vivo" tabindex="-1"></iframe></span>
+          </span>
+          <span class="entry__arrow" aria-hidden="true">
+            <svg class="entry__arrow-out" viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg>
+            <svg class="entry__arrow-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+          </span>
+        </button>
+        <div class="entry__panel" id="entry-2">
+          <a class="entry__visit" href="https://paolocalderone.github.io/Hostr/it.html" target="_blank" rel="noopener">Apri il sito <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
+        </div>
+      </li>
+
+      <li class="entry" data-url="https://studiopanels.paolinosound.com/?lang=it">
+        <button class="entry__toggle" type="button" aria-expanded="false" aria-controls="entry-3">
+          <span class="entry__num">03</span>
+          <span class="entry__main">
+            <span class="entry__name">StudioPanels</span>
+            <span class="entry__desc">Un configuratore di pannelli acustici. Inserisci la misura finita, ottieni tagli, telaio e disegni da stampare in scala.</span>
+            <span class="entry__tags">Strumento web<i>/</i>3D</span>
+            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/studiopanels.jpg')"><iframe class="entry__thumb" data-url="https://studiopanels.paolinosound.com/?lang=it" title="Anteprima dal vivo" tabindex="-1"></iframe></span>
+          </span>
+          <span class="entry__arrow" aria-hidden="true">
+            <svg class="entry__arrow-out" viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg>
+            <svg class="entry__arrow-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+          </span>
+        </button>
+        <div class="entry__panel" id="entry-3">
+          <a class="entry__visit" href="https://studiopanels.paolinosound.com/?lang=it" target="_blank" rel="noopener">Apri il sito <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
+        </div>
+      </li>
+
+      <li class="entry" data-url="https://sessionprimer.paolinosound.com/?lang=it">
+        <button class="entry__toggle" type="button" aria-expanded="false" aria-controls="entry-4">
+          <span class="entry__num">04</span>
+          <span class="entry__main">
+            <span class="entry__name">SessionPrimer</span>
+            <span class="entry__desc">Trasforma una cartella di tracce in una sessione pronta per il mix e porta bus e catene nella DAW che usi.</span>
+            <span class="entry__tags">App<i>/</i>Locale</span>
+            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/sessionprimer.jpg')"><iframe class="entry__thumb" data-url="https://sessionprimer.paolinosound.com/?lang=it" title="Anteprima dal vivo" tabindex="-1"></iframe></span>
+          </span>
+          <span class="entry__arrow" aria-hidden="true">
+            <svg class="entry__arrow-out" viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg>
+            <svg class="entry__arrow-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+          </span>
+        </button>
+        <div class="entry__panel" id="entry-4">
+          <a class="entry__visit" href="https://sessionprimer.paolinosound.com/?lang=it" target="_blank" rel="noopener">Apri il sito <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section about" id="about" aria-labelledby="about-title">
+    <header class="section__head">
+      <span class="section__num">02</span>
+      <h2 class="section__title" id="about-title">Chi sono</h2>
+      <span class="section__meta">In breve</span>
+    </header>
+
+    <div class="about__grid">
+      <div class="about__copy reveal">
+        <p>Sono Paolo. Lavoro fra suono, software e web. Quasi tutti i miei progetti iniziano allo stesso modo: qualcosa manca, o richiede più tempo del dovuto, e allora lo costruisco.</p>
+        <p>Alcuni diventano musica, altri applicazioni desktop, altri pagine da aprire nel browser. L'indice qui sopra elenca i principali, ognuno con il suo sito.</p>
+      </div>
+      <dl class="about__facts reveal">
+        <div><dt>Lavoro</dt><dd>Audio, software, web</dd></div>
+        <div><dt>Codice</dt><dd>C++, JUCE, JavaScript</dd></div>
+        <div><dt>Sistemi</dt><dd>macOS, Windows</dd></div>
+        <div><dt>Base</dt><dd>Italia</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <header class="section__head">
+      <span class="section__num">03</span>
+      <h2 class="section__title" id="contact-title">Contatti</h2>
+      <span class="section__meta">Progetti di ogni tipo</span>
+    </header>
+
+    <div class="contact__grid">
+      <div class="reveal">
+        <p class="contact__ask">Un'idea, un problema da risolvere, qualcosa lasciato a metà?</p>
+        <p class="contact__note">Raccontami cosa hai in mente. Può riguardare l'audio o tutt'altro, e non serve che sia già definito.</p>
+      </div>
+
+      <form class="form reveal" id="contact-form" action="/api/contact?lang=it" method="POST">
+        <div class="form__trap" aria-hidden="true">
+          <label for="f-website">Lascia vuoto questo campo</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-name">Nome</label>
+            <input id="f-name" name="name" type="text" required maxlength="120" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" required maxlength="254" autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-topic">Di cosa si tratta?</label>
+          <select id="f-topic" name="topic">
+            <option value="Not sure yet">Non lo so ancora</option>
+            <option value="Audio or music">Audio o musica</option>
+            <option value="Software or app">Software o app</option>
+            <option value="Website or web tool">Sito o strumento web</option>
+            <option value="Something else">Altro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-message">Il tuo progetto</label>
+          <textarea id="f-message" name="message" rows="5" required maxlength="5000"></textarea>
+        </div>
+        <label class="form__consent" for="f-privacy">
+          <input id="f-privacy" name="privacy" type="checkbox" required>
+          <span>Ho letto l'<a href="privacy.it.html" target="_blank" rel="noopener">informativa privacy</a> e so che nome, email e messaggio saranno usati per rispondermi.</span>
+        </label>
+        <button class="contact__cta" type="submit">
+          <span class="contact__cta-label">Inizia un progetto</span>
+          <span class="contact__cta-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg>
+          </span>
+        </button>
+        <p class="form__status" id="form-status" role="status"></p>
+      </form>
+    </div>
+
+    <ul class="socials">
+      <li><a href="https://open.spotify.com/playlist/44DcriEfc8xLOe1DLFdzKX" target="_blank" rel="noopener">Spotify</a></li>
+      <li><a href="https://www.instagram.com/paolinosound" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.youtube.com/@paolocalderone4685" target="_blank" rel="noopener">YouTube</a></li>
+      <li><a href="https://github.com/PaoloCalderone" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>© <span id="year">2026</span> Paolo Calderone</p>
+  <p class="foot__mid">Composto in Archivo e Instrument Serif</p>
+  <p><a href="privacy.it.html">Privacy</a> · <a href="#top">Torna su</a></p>
+</footer>
+
+<button class="motion-toggle" id="motion-toggle" type="button" hidden></button>
+
+<script src="app.js?v=11" defer></script>
+</body>
+</html>

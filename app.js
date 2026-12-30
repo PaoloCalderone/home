@@ -7,6 +7,21 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+  /* Strings: English (index.html) or Italian (it.html) -------------------- */
+  var T = document.documentElement.lang === "it"
+    ? {
+        sending: "Invio in corso…",
+        notSent: "Invio non riuscito. Controlla la connessione e riprova: il testo è ancora qui.",
+        play: "Avvia lo sfondo animato",
+        pause: "Ferma lo sfondo animato"
+      }
+    : {
+        sending: "Sending…",
+        notSent: "Not sent. Check your connection and try again: your text is still here.",
+        play: "Play background animation",
+        pause: "Pause background animation"
+      };
+
   /* Page ready: the name slides up once fonts are in --------------------- */
   function ready() {
     document.documentElement.classList.add("is-ready");
@@ -220,7 +235,7 @@
       if (sending) return;
       sending = true;
       submit.setAttribute("aria-disabled", "true");
-      say("Sending…", false);
+      say(T.sending, false);
 
       fetch(form.action, {
         method: "POST",
@@ -235,7 +250,7 @@
           if (data.ok) form.reset();
         })
         .catch(function () {
-          say("Not sent. Check your connection and try again: your text is still here.", true);
+          say(T.notSent, true);
         })
         .then(function () {
           sending = false;
@@ -425,7 +440,7 @@
     };
 
     var setLabel = function () {
-      toggle.setAttribute("aria-label", paused ? "Play background animation" : "Pause background animation");
+      toggle.setAttribute("aria-label", paused ? T.play : T.pause);
       toggle.innerHTML = paused
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';

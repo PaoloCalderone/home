@@ -9,10 +9,13 @@
 <meta property="og:title" content="Paolo Calderone — Audio, software and web">
 <meta property="og:description" content="Audio, software and web projects, and a direct way to start a new one.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://home.paolinosound.com/">
+<link rel="alternate" hreflang="it" href="https://home.paolinosound.com/it">
+<link rel="alternate" hreflang="en" href="https://home.paolinosound.com/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 
@@ -31,6 +34,7 @@
     <a href="#about" data-nav>About</a>
     <a href="#contact" data-nav>Contact</a>
   </nav>
+  <a class="lang-link" href="it.html" lang="it" hreflang="it" aria-label="IT, versione italiana">IT</a>
   <p class="clock" aria-label="Local time"><span class="clock__dot"></span><span id="clock">--:--</span> CET</p>
 </header>
 
@@ -67,14 +71,14 @@
     </header>
 
     <ol class="entries">
-      <li class="entry" data-url="https://mix.paolinosound.com">
+      <li class="entry" data-url="https://mix.paolinosound.com/en">
         <button class="entry__toggle" type="button" aria-expanded="false" aria-controls="entry-1">
           <span class="entry__num">01</span>
           <span class="entry__main">
             <span class="entry__name">Mix</span>
             <span class="entry__desc">Records I've worked on, one player per cover.</span>
             <span class="entry__tags">Mixing<i>/</i>Catalogue</span>
-            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/mix.jpg')"><iframe class="entry__thumb" data-url="https://mix.paolinosound.com" title="Live preview" tabindex="-1"></iframe></span>
+            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/mix.jpg')"><iframe class="entry__thumb" data-url="https://mix.paolinosound.com/en" title="Live preview" tabindex="-1"></iframe></span>
           </span>
           <span class="entry__arrow" aria-hidden="true">
             <svg class="entry__arrow-out" viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg>
@@ -82,7 +86,7 @@
           </span>
         </button>
         <div class="entry__panel" id="entry-1">
-          <a class="entry__visit" href="https://mix.paolinosound.com" target="_blank" rel="noopener">Open site <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
+          <a class="entry__visit" href="https://mix.paolinosound.com/en" target="_blank" rel="noopener">Open site <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
         </div>
       </li>
 
@@ -105,14 +109,14 @@
         </div>
       </li>
 
-      <li class="entry" data-url="https://studiopanels.paolinosound.com">
+      <li class="entry" data-url="https://studiopanels.paolinosound.com/?lang=en">
         <button class="entry__toggle" type="button" aria-expanded="false" aria-controls="entry-3">
           <span class="entry__num">03</span>
           <span class="entry__main">
             <span class="entry__name">StudioPanels</span>
             <span class="entry__desc">An acoustic panel configurator. Finished size in, sheet cuts and frame out, drawings printed to scale.</span>
             <span class="entry__tags">Web tool<i>/</i>3D</span>
-            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/studiopanels.jpg')"><iframe class="entry__thumb" data-url="https://studiopanels.paolinosound.com" title="Live preview" tabindex="-1"></iframe></span>
+            <span class="entry__thumb-wrap" style="background-image:url('assets/previews/studiopanels.jpg')"><iframe class="entry__thumb" data-url="https://studiopanels.paolinosound.com/?lang=en" title="Live preview" tabindex="-1"></iframe></span>
           </span>
           <span class="entry__arrow" aria-hidden="true">
             <svg class="entry__arrow-out" viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg>
@@ -120,7 +124,7 @@
           </span>
         </button>
         <div class="entry__panel" id="entry-3">
-          <a class="entry__visit" href="https://studiopanels.paolinosound.com" target="_blank" rel="noopener">Open site <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
+          <a class="entry__visit" href="https://studiopanels.paolinosound.com/?lang=en" target="_blank" rel="noopener">Open site <svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></a>
         </div>
       </li>
 
@@ -235,11 +239,11 @@
 <footer class="foot">
   <p>© <span id="year">2026</span> Paolo Calderone</p>
   <p class="foot__mid">Set in Archivo and Instrument Serif</p>
-  <p><a href="privacy.html">Privacy</a> · <a href="privacy.it.html">IT</a> · <a href="#top">Back to top</a></p>
+  <p><a href="privacy.html">Privacy</a> · <a href="#top">Back to top</a></p>
 </footer>
 
 <button class="motion-toggle" id="motion-toggle" type="button" hidden></button>
 
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 </body>
 </html>
