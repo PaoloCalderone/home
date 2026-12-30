@@ -202,6 +202,48 @@
     });
   });
 
+  /* Contact form: sends without leaving the page ------------------------- */
+  var form = document.getElementById("contact-form");
+
+  if (form) {
+    var status = document.getElementById("form-status");
+    var submit = form.querySelector('button[type="submit"]');
+    var sending = false;
+
+    var say = function (text, isError) {
+      status.classList.toggle("is-error", isError);
+      status.textContent = text;
+    };
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (sending) return;
+      sending = true;
+      submit.setAttribute("aria-disabled", "true");
+      say("Sending…", false);
+
+      fetch(form.action, {
+        method: "POST",
+        headers: { accept: "application/json" },
+        body: new FormData(form)
+      })
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (data) {
+          say(data.message, !data.ok);
+          if (data.ok) form.reset();
+        })
+        .catch(function () {
+          say("Not sent. Check your connection and try again: your text is still here.", true);
+        })
+        .then(function () {
+          sending = false;
+          submit.removeAttribute("aria-disabled");
+        });
+    });
+  }
+
   /* Magnetic contact link ------------------------------------------------ */
   var cta = document.querySelector(".contact__cta");
 
@@ -229,7 +271,7 @@
     var h = 0;
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
     var pointer = { x: 0, y: 0, active: false };
-    var start = performance.now();
+    var clock = 0; // seconds of animation, so a pause resumes without a jump
     var draw;
 
     var rows = 32;
@@ -267,7 +309,7 @@
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (draw) draw(performance.now());
+      if (draw) draw();
     };
 
     window.addEventListener("resize", size);
@@ -286,21 +328,22 @@
         pointer.x = e.clientX;
         pointer.y = e.clientY;
         pointer.active = true;
-
-        if (reduceMotion && draw) draw(performance.now());
       },
       { passive: true }
     );
 
-    draw = function (now) {
-      var t = (now - start) / 1000;
+    draw = function () {
+      var t = clock;
       ctx.clearRect(0, 0, w, h);
 
       var step = Math.max(4, w / 360);
       var radius = 270;
       var lime = [201, 242, 79];
       var intensities = [0.10, 0.22, 0.06, 0.16];
-      var scrollShift = (window.scrollY / h) * 0.55;
+      // The lines cover 1.6 screens of shift: longer pages move slower,
+      // so the background reaches the footer.
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
+      var scrollShift = (window.scrollY / maxScroll) * Math.min((maxScroll / h) * 0.55, 1.6);
 
       for (var r = 0; r < rows; r++) {
         var pos = linePositions[r] - scrollShift;
@@ -368,10 +411,38 @@
 
     size();
 
+    // The lines move for everyone by design; the button stops them.
+    var toggle = document.getElementById("motion-toggle");
+    var paused = false;
+    var last = performance.now();
+
     var loop = function (now) {
-      draw(now);
+      if (paused) return;
+      clock += Math.min((now - last) / 1000, 0.05);
+      last = now;
+      draw();
       requestAnimationFrame(loop);
     };
+
+    var setLabel = function () {
+      toggle.setAttribute("aria-label", paused ? "Play background animation" : "Pause background animation");
+      toggle.innerHTML = paused
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+    };
+
+    if (toggle) {
+      toggle.hidden = false;
+      setLabel();
+      toggle.addEventListener("click", function () {
+        paused = !paused;
+        setLabel();
+        if (!paused) {
+          last = performance.now();
+          requestAnimationFrame(loop);
+        }
+      });
+    }
 
     requestAnimationFrame(loop);
   }

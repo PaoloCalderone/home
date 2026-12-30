@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "home",
+  "main": "worker/contact.js",
+  "compatibility_date": "2026-11-29",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": ".",
+    "run_worker_first": ["/api/*"]
+  },
+  // Email Routing of paolinosound.com. The recipient is the CONTACT_TO secret:
+  //   npx wrangler secret put CONTACT_TO
+  // and must be a verified Email Routing address.
+  "send_email": [
+    { "name": "EMAIL", "allowed_sender_addresses": ["contact@paolinosound.com"] }
+  ],
+  "ratelimits": [
+    { "name": "CONTACT_LIMIT", "namespace_id": "2602", "simple": { "limit": 5, "period": 60 } }
+  ]
+}
