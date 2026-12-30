@@ -618,7 +618,7 @@ main,
 
 .entry__main {
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
   gap: clamp(1rem, 4vw, 4rem);
   align-items: baseline;
   transition: transform 0.55s var(--ease);
@@ -1061,6 +1061,7 @@ main,
 .entries.is-in .entry:nth-child(2) { transition-delay: 0.12s; }
 .entries.is-in .entry:nth-child(3) { transition-delay: 0.19s; }
 .entries.is-in .entry:nth-child(4) { transition-delay: 0.26s; }
+.entries.is-in .entry:nth-child(5) { transition-delay: 0.33s; }
 
 /* Responsive ------------------------------------------------------------ */
 
