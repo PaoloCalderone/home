@@ -183,37 +183,12 @@
     });
   }
 
-  /* Index rows: accordion on small screens, direct link on desktop -------- */
+  /* Index rows are plain links: new tab on desktop, same tab on phones ---- */
   var compact = window.matchMedia("(max-width: 900px)");
 
-  var loadLivePreview = function (frame, container, url, prop) {
-    if (!frame || !container || !url) return;
-
-    frame.style.setProperty(prop, (container.getBoundingClientRect().width / 1440).toFixed(4));
-
-    if (frame.getAttribute("src") !== url) {
-      frame.setAttribute("src", url);
-    }
-  };
-
-  document.querySelectorAll(".entry__toggle").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var entry = button.closest(".entry");
-
-      if (!entry) return;
-
-      if (compact.matches) {
-        var open = !entry.classList.contains("is-open");
-        entry.classList.toggle("is-open", open);
-        button.setAttribute("aria-expanded", String(open));
-
-        if (open) {
-          var frame = entry.querySelector(".entry__thumb");
-          loadLivePreview(frame, frame.parentNode, entry.getAttribute("data-url"), "--thumb-scale");
-        }
-      } else {
-        window.open(entry.getAttribute("data-url"), "_blank", "noopener");
-      }
+  document.querySelectorAll(".entry__link").forEach(function (link) {
+    link.addEventListener("click", function () {
+      link.target = compact.matches ? "" : "_blank";
     });
   });
 
