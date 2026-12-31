@@ -501,6 +501,7 @@ main,
   display: flex;
   align-items: center;
   gap: 2.2rem;
+  padding-right: 2.2rem; /* closes the last gap, so the loop has no jump */
   width: max-content;
   animation: ticker 80s linear infinite;
 }
@@ -524,8 +525,8 @@ main,
 }
 
 @keyframes ticker {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 /* Sections -------------------------------------------------------------- */
